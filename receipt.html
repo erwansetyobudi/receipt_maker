@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Template Struk Thermal 55mm (Dinamis - Rapi)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* ===== PRINT AREA ===== */
+  @page { size: 55mm auto; margin: 0; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+  body{background:#f5f5f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  /* ===== EDITOR ===== */
+  .editor{max-width:820px;margin:16px auto;background:#fff;padding:14px;border:1px solid #e5e5e5;border-radius:8px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  label{font-size:12px;color:#333}
+  input,textarea{width:100%;padding:8px;font-size:12px;border:1px solid #ccc;border-radius:6px}
+  textarea{resize:vertical;min-height:38px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{padding:8px 12px;font-size:12px;border:1px solid #222;background:#fff;border-radius:6px;cursor:pointer}
+  .btn.primary{background:#111;color:#fff}
+  .btn.danger{border-color:#b30000;color:#b30000}
+
+  /* Container item: TUMPUK KE BAWAH */
+  #items{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+
+  /* Satu baris item */
+  .erow{border:1px dashed #ccc;border-radius:8px;padding:8px;background:#fafafa}
+  .erow .top{margin-bottom:6px}
+  .erow .bot{display:grid;grid-template-columns:120px 80px 110px 80px;gap:8px;align-items:center}
+  .erow .rm{justify-self:center}
+
+  /* ===== PREVIEW STRUK ===== */
+  .paper-wrap{display:flex;justify-content:center;padding:12px 0 28px}
+  .receipt{width:55mm;background:#fff;color:#000;padding:6mm 3mm;box-shadow:0 0 0 1px #ddd;font-size:11px}
+  .center{text-align:center}.bold{font-weight:700}.xs{font-size:9px}.muted{opacity:.9}
+  .logo{font-size:18px;letter-spacing:2px;font-weight:800;margin-bottom:2px}
+  .sublogo{font-size:9px;letter-spacing:2px;margin-top:-2px}
+  .tagline{font-size:10px;margin:2px 0 4px}
+  .hr{border-top:1px dashed #000;margin:6px 0}
+  .kv{display:flex;justify-content:space-between;gap:8px}
+  .thead,.trow{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:start}
+  .thead{font-weight:700;border-bottom:1px dashed #000;padding-bottom:2px;margin-top:3px}
+  .trow{padding:3px 0 2px}
+  .item{white-space:normal;word-break:break-word}
+  .num{text-align:right}
+  .totals .kv{margin:3px 0}
+  .footer{margin-top:8px}
+  .thanks{font-weight:700;letter-spacing:.5px}
+
+  @media print{
+    body{background:#fff}
+    .editor{display:none !important}
+    .paper-wrap{padding:0}
+    .receipt{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== EDITOR ===== -->
+<section class="editor">
+  <h3 style="margin:0 0 8px">Editor Struk 55mm</h3>
+
+  <div class="grid2">
+    <div><label>Judul/Logo Singkat</label><input id="logo" value="JS"></div>
+    <div><label>Nama Toko</label><input id="store" value="JAVA STATIONERY"></div>
+    <div><label>Tagline</label><input id="tagline" value="GROSIR &amp; ECERAN"></div>
+    <div><label>Alamat</label><input id="address" value="Jl. Intan Raya no. 9, Sambiroto, Semarang"></div>
+    <div><label>Tanggal & Waktu</label><input id="date" value=""></div>
+    <div><label>No. Invoice</label><input id="invoice" value=""></div>
+  </div>
+
+  <hr style="margin:14px 0">
+
+  <div class="row">
+    <strong>Item</strong>
+    <button class="btn" onclick="addRow()">Tambah Item</button>
+    <button class="btn" onclick="clearRows()">Kosongkan</button>
+    <span style="margin-left:auto" class="xs">Tip: deskripsi boleh multi-baris</span>
+  </div>
+
+  <div id="items"><!-- rows --></div>
+
+  <div class="row" style="margin-top:10px">
+    <div style="min-width:180px"><label>Total (otomatis)</label><input id="total" value="Rp 0,-" readonly></div>
+    <div style="min-width:180px"><label>Cash</label><input id="cash" value="0" oninput="recalc()"></div>
+    <div style="min-width:180px"><label>Change (otomatis)</label><input id="change" value="Rp 0,-" readonly></div>
+    <div style="margin-left:auto"><button class="btn primary" onclick="window.print()">Cetak</button></div>
+  </div>
+</section>
+
+<!-- ===== PREVIEW / CETAK ===== -->
+<section class="paper-wrap">
+  <main class="receipt" id="printArea">
+    <div class="center">
+      <div class="logo" id="p_logo">JS</div>
+      <div class="sublogo" id="p_store">JAVA STATIONERY</div>
+      <div class="tagline bold" id="p_tagline">GROSIR &amp; ECERAN</div>
+      <div class="xs muted" id="p_address">Alamat</div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="kv"><div>Date</div><div id="p_date">-</div></div>
+    <div class="kv"><div>Invoice No</div><div id="p_invoice">-</div></div>
+
+    <div class="hr"></div>
+
+    <div class="thead xs">
+      <div>Item</div><div class="num">Price</div><div class="num">Qty</div><div class="num">Total</div>
+    </div>
+    <div id="p_rows"></div>
+
+    <div class="hr"></div>
+
+    <section class="totals">
+      <div class="kv"><div class="bold">Total :</div><div class="num bold" id="p_total">Rp 0,-</div></div>
+      <div class="kv"><div>Cash :</div><div class="num" id="p_cash">Rp 0,-</div></div>
+      <div class="kv"><div>Change :</div><div class="num" id="p_change">Rp 0,-</div></div>
+    </section>
+
+    <div class="hr"></div>
+    <div class="footer center">
+      <div class="thanks">TERIMAKASIH</div>
+      <div class="xs">Jangan lupa belanja lagi</div>
+    </div>
+  </main>
+</section>
+
+<script>
+  /* ====== Helper Rupiah ====== */
+  const fmt = n => "Rp " + (isNaN(n)?0:n).toLocaleString('id-ID') + ",-";
+  const parseRupiah = s => Number(String(s||'').replace(/[^\d]/g,'') || 0);
+
+  /* ====== State ====== */
+  let rows = [];
+
+  function addRow(data={desc:"", price:"", qty:"1"}){
+    const id = crypto.randomUUID();
+    rows.push({id,...data});
+    renderEditorRows();
+    recalc();
+    // Fokus & scroll ke baris baru
+    setTimeout(()=>{
+      const ta = document.querySelector(`[data-id="${id}"] textarea`);
+      ta?.focus();
+      document.querySelector(`[data-id="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+    },0);
+  }
+
+  function removeRow(id){
+    rows = rows.filter(r => r.id !== id);
+    renderEditorRows();
+    recalc();
+  }
+
+  function clearRows(){
+    rows = [];
+    renderEditorRows();
+    recalc();
+  }
+
+  function onEdit(id,key,val){
+    const r = rows.find(x=>x.id===id);
+    if(!r) return;
+    r[key] = val;
+    updateRowSubtotal(id);
+    recalc();
+  }
+
+  function updateRowSubtotal(id){
+    const r = rows.find(x=>x.id===id);
+    if(!r) return;
+    const sub = parseRupiah(r.price) * Number(r.qty||0);
+    const el = document.querySelector(`[data-id="${id}"] .subtotal`);
+    if(el) el.value = fmt(sub);
+    renderPreviewRows(); // agar nama item & subtotal tampil di struk
+  }
+
+  function renderEditorRows(){
+    const wrap = document.getElementById('items');
+    wrap.innerHTML = '';
+    rows.forEach(r=>{
+      const div = document.createElement('div');
+      div.className = 'erow';
+      div.setAttribute('data-id', r.id);
+      div.innerHTML = `
+        <div class="top">
+          <textarea placeholder="Nama/Deskripsi item" oninput="onEdit('${r.id}','desc',this.value)">${r.desc||''}</textarea>
+        </div>
+        <div class="bot">
+          <input type="text" placeholder="Harga" value="${r.price||''}" oninput="onEdit('${r.id}','price',this.value)">
+          <input type="number" min="1" value="${r.qty||1}" oninput="onEdit('${r.id}','qty',this.value)">
+          <input type="text" class="subtotal" value="${fmt(parseRupiah(r.price)*Number(r.qty||0))}" readonly>
+          <button class="btn danger rm" onclick="removeRow('${r.id}')">Hapus</button>
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderPreviewRows(){
+    const p = document.getElementById('p_rows');
+    p.innerHTML = '';
+    rows.forEach(r=>{
+      const sub = parseRupiah(r.price) * Number(r.qty||0);
+      const line = document.createElement('div');
+      line.className = 'trow';
+      line.innerHTML = `
+        <div class="item">${(r.desc||'').replace(/\n/g,'<br>')}</div>
+        <div class="num">${fmt(parseRupiah(r.price))}</div>
+        <div class="num">${r.qty||0}</div>
+        <div class="num">${fmt(sub)}</div>
+      `;
+      p.appendChild(line);
+    });
+  }
+
+  function syncHeader(){
+    const v = id => document.getElementById(id).value;
+    document.getElementById('p_logo').textContent = v('logo');
+    document.getElementById('p_store').textContent = v('store');
+    document.getElementById('p_tagline').textContent = v('tagline');
+    document.getElementById('p_address').textContent = v('address');
+    document.getElementById('p_date').textContent = v('date');
+    document.getElementById('p_invoice').textContent = v('invoice');
+  }
+
+  function recalc(){
+    syncHeader();
+    const total = rows.reduce((a,r)=> a + parseRupiah(r.price)*Number(r.qty||0), 0);
+    const cash  = parseRupiah(document.getElementById('cash').value);
+    const change= Math.max(cash-total,0);
+
+    document.getElementById('total').value  = fmt(total);
+    document.getElementById('change').value = fmt(change);
+    document.getElementById('p_total').textContent = fmt(total);
+    document.getElementById('p_cash').textContent  = fmt(cash);
+    document.getElementById('p_change').textContent= fmt(change);
+
+    renderPreviewRows();
+  }
+
+  // ==== init defaults ====
+  function initDefaults(){
+    const now = new Date();
+    const bln = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    const p = n => String(n).padStart(2,'0');
+    document.getElementById('date').value = `${p(now.getDate())} ${bln[now.getMonth()]} ${now.getFullYear()} / ${p(now.getHours())}.${p(now.getMinutes())}`;
+    document.getElementById('invoice').value = "#"+(Math.floor(Math.random()*90000)+10000);
+
+    // Contoh isi awal (sesuai gambar Anda)
+    addRow({desc:"Amplop Besar Putih 90\nPaperline isi 100", price:"24000", qty:"1"});
+    addRow({desc:"Kertas HVS\nPaper One A4 75 Gr rim", price:"48000", qty:"1"});
+    addRow({desc:"Stop Map Kertas\nAcco", price:"4000", qty:"20"});
+    document.getElementById('cash').value = "155000";
+    recalc();
+  }
+
+  // sync header saat input berubah
+  ['logo','store','tagline','address','date','invoice'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', recalc);
+  });
+
+  initDefaults();
+</script>
+</body>
+</html>
